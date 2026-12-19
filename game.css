@@ -11,7 +11,7 @@ body.playing {
   background: black;
 }
 
-/* ---------- start menu ---------- */
+/* start page*/
 #menu {
   position: absolute;
   left: 0;
@@ -38,7 +38,7 @@ body.playing {
   color: white;
 }
 
-/* ---------- game ---------- */
+/*gaem*/
 #game {
   position: absolute;
   left: 0;
@@ -85,7 +85,7 @@ canvas {
   cursor: pointer;
 }
 
-/* ---------- game over ---------- */
+/* gaem over  */
 .game-over-overlay {
   display: none;
   position: absolute;
