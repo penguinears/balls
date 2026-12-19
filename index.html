@@ -1,57 +1,309 @@
-<!DOCTYPE html>
-<html lang="en">
 
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="game.css">
-  <script src="game.js" defer></script>
-  <title>Bouncy Balls</title>
+<title>Ball Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: white;
+    color: black;
+    text-align: center;
+}
+
+button {
+    background: red;
+    color: black;
+    border: none;
+    padding: 15px 40px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+#startScreen {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#gameScreen {
+    display: none;
+}
+
+#score {
+    font-size: 25px;
+    margin: 15px;
+}
+
+#game {
+    width: 100%;
+    height: 85vh;
+    position: relative;
+    overflow: hidden;
+}
+
+.ball {
+    width: 60px;
+    height: 60px;
+    background: red;
+    border: 2px solid black;
+    border-radius: 50%;
+    position: absolute;
+    box-sizing: border-box;
+}
+
+#deadScreen {
+    display: none;
+    background: black;
+    color: red;
+    height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#deadScreen .tenor-gif-embed {
+    width: 400px;
+    max-width: 90%;
+}
+
+</style>
 </head>
 
-<body id="body">
-  <div id="menu">
-    <button id="playbtn" onclick="animationplaybtn();">Start</button>
-    <h2 id="highscoretext"></h2>
-  </div>
+<body>
 
-  <div id="game"></div>
+<div id="startScreen">
+    <button onclick="startGame()">START</button>
+</div>
 
-  <template id="game-template">
-    <canvas id="bg"></canvas>
-    <canvas id="hello"></canvas>
-    <canvas id="effect"></canvas>
+<div id="gameScreen">
+    <div id="score">Score: 0</div>
+    <div id="game" onclick="addBall(event)"></div>
+</div>
 
-    <div id="UI">
-      <div id="score" onselectstart="return false">Score : 0</div>
-      <button id="restartbtn" aria-label="Restart"><i class="fa-solid fa-arrow-rotate-right" style="color: rgb(0, 0, 0);"></i></button>
+<div id="deadScreen">
+
+    <div id="gifContainer">
+        <div class="tenor-gif-embed"
+        data-postid="20362239"
+        data-share-method="host"
+        data-aspect-ratio="1.33891"
+        data-width="100%">
+            <a href="https://tenor.com/view/baby-eating-camera-you-died-baby-eating-camera-dark-souls-dead-gif-gif-20362239">
+                Baby Eating Camera You Died Dark Souls GIF
+            </a>
+        </div>
     </div>
 
-    <div class="game-over-overlay" id="gameOverMenu">
-      <div class="game-over-container">
-        <h1 class="game-over-title">Game Over</h1>
+    <h2 id="finalScore">SCORE: 0</h2>
 
-        <div class="scores-container">
-          <div class="score-card current-score">
-            <div class="score-label">Current Score:</div>
-            <div class="score-value" id="currentScoreValue">0</div>
-          </div>
+    <button onclick="startGame()">RESTART</button>
 
-          <div class="score-card high-score">
-            <div class="score-label">Best Score</div>
-            <div class="score-value" id="highScoreValue">0</div>
-          </div>
-        </div>
+</div>
 
-        <div class="buttons-container">
-          <button class="game-button" id="playAgainBtn" onclick="game()">Play Again</button>
-        </div>
-      </div>
-    </div>
-  </template>
+<script async src="https://tenor.com/embed.js"></script>
+
+<script>
+
+let balls = [];
+let score = 0;
+let playing = false;
+
+function startGame() {
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("deadScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+
+    document.getElementById("game").innerHTML = "";
+
+    balls = [];
+    score = 0;
+    playing = true;
+
+    updateScore();
+    addFirstBall();
+
+    requestAnimationFrame(moveBalls);
+}
+
+function addFirstBall() {
+
+    let game = document.getElementById("game");
+
+    let ball = document.createElement("div");
+    ball.className = "ball";
+
+    let x = 100;
+    let y = 100;
+
+    ball.style.left = x + "px";
+    ball.style.top = y + "px";
+
+    game.appendChild(ball);
+
+    balls.push({
+        element: ball,
+        x: x,
+        y: y,
+        dx: 1.2,
+        dy: 1
+    });
+
+    score = 1;
+    updateScore();
+}
+
+function addBall(event) {
+
+    if (!playing) return;
+
+    let game = document.getElementById("game");
+    let rect = game.getBoundingClientRect();
+
+    let x = event.clientX - rect.left - 30;
+    let y = event.clientY - rect.top - 30;
+
+    // Check if the new ball touches another ball
+    for (let ball of balls) {
+
+        let dx = x - ball.x;
+        let dy = y - ball.y;
+
+        let distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 60) {
+            endGame();
+            return;
+        }
+    }
+
+    let ball = document.createElement("div");
+    ball.className = "ball";
+
+    ball.style.left = x + "px";
+    ball.style.top = y + "px";
+
+    game.appendChild(ball);
+
+    balls.push({
+        element: ball,
+        x: x,
+        y: y,
+        dx: Math.random() * 2 - 1,
+        dy: Math.random() * 2 - 1
+    });
+
+    score++;
+    updateScore();
+}
+
+function updateScore() {
+    document.getElementById("score").innerText = "Score: " + score;
+}
+
+function moveBalls() {
+
+    if (!playing) return;
+
+    let game = document.getElementById("game");
+
+    // Move all balls
+    for (let ball of balls) {
+
+        ball.x += ball.dx;
+        ball.y += ball.dy;
+
+        // Bounce off walls
+        if (ball.x <= 0) {
+            ball.x = 0;
+            ball.dx = Math.abs(ball.dx);
+        }
+
+        if (ball.x >= game.clientWidth - 60) {
+            ball.x = game.clientWidth - 60;
+            ball.dx = -Math.abs(ball.dx);
+        }
+
+        if (ball.y <= 0) {
+            ball.y = 0;
+            ball.dy = Math.abs(ball.dy);
+        }
+
+        if (ball.y >= game.clientHeight - 60) {
+            ball.y = game.clientHeight - 60;
+            ball.dy = -Math.abs(ball.dy);
+        }
+    }
+
+    // Check collisions between balls
+    for (let i = 0; i < balls.length; i++) {
+
+        for (let j = i + 1; j < balls.length; j++) {
+
+            let ball = balls[i];
+            let other = balls[j];
+
+            let dx = other.x - ball.x;
+            let dy = other.y - ball.y;
+
+            let distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 60 && distance > 0) {
+
+                let nx = dx / distance;
+                let ny = dy / distance;
+
+                // Separate the balls
+                let overlap = 60 - distance;
+
+                ball.x -= nx * overlap / 2;
+                ball.y -= ny * overlap / 2;
+
+                other.x += nx * overlap / 2;
+                other.y += ny * overlap / 2;
+
+                // Calculate movement towards each other
+                let speed = (ball.dx - other.dx) * nx +
+                            (ball.dy - other.dy) * ny;
+
+                if (speed > 0) {
+
+                    // Bounce off each other
+                    ball.dx -= speed * nx;
+                    ball.dy -= speed * ny;
+
+                    other.dx += speed * nx;
+                    other.dy += speed * ny;
+                }
+            }
+        }
+    }
+
+    // Update ball positions
+    for (let ball of balls) {
+
+        ball.element.style.left = ball.x + "px";
+        ball.element.style.top = ball.y + "px";
+    }
+
+    requestAnimationFrame(moveBalls);
+}
+
+function endGame() {
+
+    playing = false;
+
+    document.getElementById("gameScreen").style.display = "none";
+    document.getElementById("deadScreen").style.display = "flex";
+
+    document.getElementById("finalScore").innerText = "SCORE: " + score;
+}
+
+</script>
 
 </body>
-
 </html>
