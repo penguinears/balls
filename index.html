@@ -65,11 +65,10 @@ button {
     justify-content: center;
 }
 
-#deadScreen .tenor-gif-embed {
+#gifContainer {
     width: 400px;
     max-width: 90%;
 }
-
 </style>
 </head>
 
@@ -86,12 +85,17 @@ button {
 
 <div id="deadScreen">
 
-
-  <div id="gifContainer">
-    <img src="https://media.tenor.com/VIpkmwfLig0AAAAM/guess-you-died-died.gif"
-         style="width:400px; max-width:90%;">
-  </div>  
-</div>
+    <div id="gifContainer">
+        <div class="tenor-gif-embed"
+             data-postid="21392489"
+             data-share-method="host"
+             data-aspect-ratio="1.05611"
+             data-width="100%">
+            <a href="https://tenor.com/view/you-died-cat-comedy-funny-shaky-cat-crawling-cat-gif-21392489">
+                You Died Cat Comedy GIF
+            </a>
+        </div>
+    </div>
 
     <h2 id="finalScore">SCORE: 0</h2>
 
@@ -162,7 +166,6 @@ function addBall(event) {
     let x = event.clientX - rect.left - 30;
     let y = event.clientY - rect.top - 30;
 
-    // Check if the new ball touches another ball
     for (let ball of balls) {
 
         let dx = x - ball.x;
@@ -206,13 +209,11 @@ function moveBalls() {
 
     let game = document.getElementById("game");
 
-    // Move all balls
     for (let ball of balls) {
 
         ball.x += ball.dx;
         ball.y += ball.dy;
 
-        // Bounce off walls
         if (ball.x <= 0) {
             ball.x = 0;
             ball.dx = Math.abs(ball.dx);
@@ -234,7 +235,6 @@ function moveBalls() {
         }
     }
 
-    // Check collisions between balls
     for (let i = 0; i < balls.length; i++) {
 
         for (let j = i + 1; j < balls.length; j++) {
@@ -252,7 +252,6 @@ function moveBalls() {
                 let nx = dx / distance;
                 let ny = dy / distance;
 
-                // Separate the balls
                 let overlap = 60 - distance;
 
                 ball.x -= nx * overlap / 2;
@@ -261,13 +260,11 @@ function moveBalls() {
                 other.x += nx * overlap / 2;
                 other.y += ny * overlap / 2;
 
-                // Calculate movement towards each other
                 let speed = (ball.dx - other.dx) * nx +
                             (ball.dy - other.dy) * ny;
 
                 if (speed > 0) {
 
-                    // Bounce off each other
                     ball.dx -= speed * nx;
                     ball.dy -= speed * ny;
 
@@ -278,7 +275,6 @@ function moveBalls() {
         }
     }
 
-    // Update ball positions
     for (let ball of balls) {
 
         ball.element.style.left = ball.x + "px";
