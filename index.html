@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="game.css">
+  <script src="game.js" defer></script>
+  <title>Bouncy Balls</title>
+</head>
+
+<body id="body">
+  <div id="menu">
+    <button id="playbtn" onclick="animationplaybtn();">Start</button>
+    <h2 id="highscoretext"></h2>
+  </div>
+
+  <div id="game"></div>
+
+  <template id="game-template">
+    <canvas id="bg"></canvas>
+    <canvas id="hello"></canvas>
+    <canvas id="effect"></canvas>
+
+    <div id="UI">
+      <div id="score" onselectstart="return false">Score : 0</div>
+      <button id="restartbtn" aria-label="Restart"><i class="fa-solid fa-arrow-rotate-right" style="color: rgb(0, 0, 0);"></i></button>
+    </div>
+
+    <div class="game-over-overlay" id="gameOverMenu">
+      <div class="game-over-container">
+        <h1 class="game-over-title">Game Over</h1>
+
+        <div class="scores-container">
+          <div class="score-card current-score">
+            <div class="score-label">Current Score:</div>
+            <div class="score-value" id="currentScoreValue">0</div>
+          </div>
+
+          <div class="score-card high-score">
+            <div class="score-label">Best Score</div>
+            <div class="score-value" id="highScoreValue">0</div>
+          </div>
+        </div>
+
+        <div class="buttons-container">
+          <button class="game-button" id="playAgainBtn" onclick="game()">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+</body>
+
+</html>
